@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExpireX</title>
+<style>
+:root{--bg:#fff7ec;--ink:#2b1d14;--mute:#7a665a;--card:#ffffffd9;--line:#ecdcc8;--g:#2e9e5b;--o:#f08a1c;--r:#e0352b;--x:#6b6b73;--ac:#ff6b35;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1410;--ink:#fbeedd;--mute:#b79f8d;--card:#2a1f19d9;--line:#46352b}}
+:root[data-theme="dark"]{--bg:#1b1410;--ink:#fbeedd;--mute:#b79f8d;--card:#2a1f19d9;--line:#46352b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:.6rem 1rem;background:var(--ac);color:#fff;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input,select{width:100%;padding:.6rem .8rem;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.hide{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;overflow:hidden;perspective:900px;background:radial-gradient(circle at 30% 20%,#ffcf8a,#ff8a5c 45%,#7a2e5e);padding:1rem;position:relative}
+#scene{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .15s}
+.f{position:absolute;font-size:var(--s);animation:fl var(--d) ease-in-out infinite alternate;filter:drop-shadow(0 14px 10px #0004)}
+@keyframes fl{from{transform:translate3d(0,0,var(--z)) rotateY(-25deg) rotateZ(-8deg)}to{transform:translate3d(0,-26px,var(--z)) rotateY(25deg) rotateZ(8deg)}}
+.glass{position:relative;z-index:2;width:min(380px,100%);padding:2rem;border-radius:26px;background:#ffffff2e;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff7;box-shadow:0 30px 60px #0004;color:#fff}
+.glass h1{font-size:2.4rem;letter-spacing:.04em}
+.glass p{margin:.2rem 0 1rem}
+.glass input{background:#ffffffcc;color:#2b1d14;margin-bottom:.7rem}
+.glass button{width:100%;background:#2b1d14}
+#err{color:#ffe0dc;font-weight:700;min-height:1.4em}
+header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.8rem clamp(1rem,4vw,2rem);flex-wrap:wrap}
+nav{display:flex;gap:.4rem;overflow-x:auto;padding:0 clamp(1rem,4vw,2rem) .6rem;max-width:1080px;margin:0 auto}
+nav button{background:transparent;color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:1080px;margin:0 auto;padding:.5rem clamp(1rem,4vw,2rem) 3rem}
+.pg{display:grid;gap:1.2rem}
+.sum,.row,.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.pill{padding:.4rem .9rem;border-radius:99px;color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.9rem}
+.item{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:16px;padding:.8rem;display:grid;gap:.5rem}
+.item .top{display:flex;gap:.7rem;align-items:center}
+.em{font-size:2rem;width:50px;height:50px;display:grid;place-items:center;flex:none;border-radius:12px;overflow:hidden;background:var(--line)}
+.em img{width:100%;height:100%;object-fit:cover}
+.item small,.note{color:var(--mute)}.note{font-size:.88rem}
+.st{color:var(--c);font-weight:700}
+.item.ex{opacity:.78}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.acts button{padding:.3rem .6rem;font-size:.85rem;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.1rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-top:.8rem}
+.chip{padding:.3rem .8rem;border-radius:99px;background:var(--line);cursor:default}
+button.chip{color:var(--ink);font-weight:400;border-radius:99px}button.chip.on{background:var(--ac);color:#fff}
+#vid{width:100%;max-height:220px;border-radius:12px;margin-top:.6rem;background:#000}
+.alert{background:var(--r);color:#fff;border-radius:14px;padding:.7rem 1rem;font-weight:700}
+.bar{height:14px;border-radius:7px;background:var(--ac);min-width:4px}
+.stat{display:grid;grid-template-columns:110px 1fr 30px;gap:.6rem;align-items:center;margin:.3rem 0}
+.big{font-size:2.4rem;font-weight:800}
+details{margin-top:.5rem}summary{cursor:pointer;color:var(--ac);font-weight:700}
+.shop{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.shop input[type=checkbox]{width:22px;height:22px}.shop.done span{text-decoration:line-through;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:12px;z-index:9}
+.f{cursor:pointer}.item{transition:transform .15s}
+.tabs{display:flex;gap:.4rem;margin:.6rem 0}.tabs button{flex:1;background:#ffffff33}.tabs button.on{background:#2b1d14}
+.cf{position:fixed;pointer-events:none;z-index:10;font-size:1.4rem;animation:pop .9s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cd{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card);color:var(--ink);font-weight:400;display:flex;flex-direction:column;align-items:center;font-size:.85rem}
+.cd.t{outline:2px solid var(--ac)}.cd.s{background:var(--line)}.cd{overflow:hidden;min-height:76px;align-items:stretch;text-align:left}.cd .date-no{font-weight:800;text-align:center}.cd .expiry-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.58rem;line-height:1.25;border-radius:4px;padding:1px 3px;margin-top:2px;background:#ef713522;color:var(--ink)}.cd .expiry-name.red{background:#e0352b22}.cd .expiry-name.orange{background:#f08a1c26}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin:1px}
+
+/* ExpireX studio upgrade */
+:root{--ac:#ef7135;--shadow:0 16px 40px #5b32151a}
+body{background:radial-gradient(ellipse at 10% 0%,#6d49331f 0,transparent 38%),var(--bg)}
+header h2{letter-spacing:.04em;color:var(--ac)}
+nav{scrollbar-width:thin}
+nav button{transition:transform .2s,background .2s}
+nav button:hover{transform:translateY(-2px)}
+.pg{animation:pageIn .45s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.box,.item{box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.box:hover{box-shadow:0 18px 44px #5b321522}
+.item:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 18px 42px #5b321522}
+#p-home:before{content:none;display:none}
+@keyframes foodDrift{from{transform:translateX(0) rotate(-2deg)}to{transform:translateX(22px) rotate(2deg)}}
+.food-orbit{position:fixed;z-index:0;right:2vw;bottom:5vh;font-size:clamp(2rem,5vw,4rem);opacity:.13;pointer-events:none;animation:orbit 12s ease-in-out infinite}
+@keyframes orbit{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-28px) rotate(12deg)}}
+.recipe-card{position:relative;overflow:hidden;isolation:isolate;animation:recipeIn .55s both}
+.recipe-card:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#ff9a3d,#ef7135,#f5c85b)}
+.recipe-emoji{font-size:2.6rem;width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#fff0d9,#ffe0b5);box-shadow:inset 0 0 0 1px #f4c99c;animation:foodBob 3s ease-in-out infinite}
+@keyframes foodBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes recipeIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.recipe-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0}
+.recipe-meta span{font-size:.78rem;padding:.22rem .55rem;border-radius:99px;background:var(--line)}.recipe-card details{border-top:1px solid var(--line);padding-top:.55rem}.recipe-card details p{line-height:1.6}.recipe-card .step-list li{padding:.35rem 0}.food-emoji{font-size:1.7rem}
+.recipe-tools{display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,1fr);gap:.6rem}
+.step-list{padding-left:1.25rem}.step-list li{padding:.25rem 0}
+.cook-btn{background:linear-gradient(110deg,#f08a1c,#ef5d35);box-shadow:0 6px 16px #ef713544}
+.food-spark{position:fixed;z-index:20;pointer-events:none;font-size:1.5rem;animation:sparkFly 1.2s ease-out forwards}
+@keyframes sparkFly{to{transform:translate(var(--x),var(--y)) rotate(220deg) scale(.4);opacity:0}}
+@media(max-width:560px){.recipe-tools{grid-template-columns:1fr}.recipe-card .top{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
+@media (prefers-reduced-motion:reduce){.f{animation:none}#scene{transition:none}}
+
+#app{position:relative;isolation:isolate;min-height:100vh;overflow:hidden}
+#app-scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1000px;transition:transform .18s}
+.app-food{position:absolute;font-size:clamp(2.1rem,4.4vw,4.5rem);opacity:.105;filter:brightness(.30) saturate(.72) contrast(1.25) drop-shadow(0 22px 18px #000d);transform-style:preserve-3d;will-change:transform;animation:appFoodFloat var(--float,8s) ease-in-out infinite alternate}
+.app-food:nth-child(3n){opacity:.075;animation-name:appFoodOrbit}.app-food:nth-child(4n){animation-name:appFoodSpin}.app-food:nth-child(5n){animation-name:appFoodPulse}
+@keyframes appFoodFloat{0%{transform:translate3d(0,18px,var(--depth,0px)) rotateX(-22deg) rotateY(-38deg) rotateZ(-14deg) scale(.9)}50%{transform:translate3d(14px,-18px,var(--depth,0px)) rotateX(12deg) rotateY(8deg) rotateZ(4deg) scale(1.04)}100%{transform:translate3d(-8px,-48px,var(--depth,0px)) rotateX(24deg) rotateY(42deg) rotateZ(16deg) scale(.96)}}
+@keyframes appFoodSpin{0%{transform:translate3d(0,12px,var(--depth,0px)) rotateX(-20deg) rotateY(-65deg) rotateZ(-12deg)}50%{transform:translate3d(-18px,-22px,var(--depth,0px)) rotateX(22deg) rotateY(90deg) rotateZ(8deg)}100%{transform:translate3d(12px,-42px,var(--depth,0px)) rotateX(-10deg) rotateY(185deg) rotateZ(18deg)}}
+@keyframes appFoodOrbit{0%,100%{transform:translate3d(0,0,var(--depth,0px)) rotateZ(-18deg) rotateY(-28deg)}50%{transform:translate3d(24px,-42px,var(--depth,0px)) rotateZ(18deg) rotateY(35deg)}}
+@keyframes appFoodPulse{0%,100%{transform:translate3d(0,10px,var(--depth,0px)) rotateX(-18deg) rotateY(-25deg) scale(.88)}50%{transform:translate3d(-10px,-32px,var(--depth,0px)) rotateX(18deg) rotateY(35deg) scale(1.12)}}
+#app header,#app nav,#app main{position:relative;z-index:1}
+#app .box,#app .item{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#app .em{box-shadow:inset 0 3px 8px #ffffff70,0 7px 14px #4c2b171c}
+#app .recipe-emoji{transform-style:preserve-3d;box-shadow:inset 0 4px 8px #fff9,0 12px 18px #6a3d2425}
+
+.shop-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin-top:1rem;align-items:end}.shop-form label{display:grid;gap:.3rem;font-size:.83rem;font-weight:700;color:var(--mute)}.shop-form .shop-wide{grid-column:span 2}.shop-actions{margin-top:.8rem}.shop-kpi{display:grid;gap:.15rem}.shop-kpi span{font-size:1.35rem}.shop-kpi b{font-size:1.45rem}.shop-kpi small{font-size:.8rem}.shop-progress{margin:.9rem 0}.shop-track{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:.4rem}.shop-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e9e5b,#8bcf70);border-radius:99px;transition:width .45s ease}.shop-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,2fr) auto;gap:.65rem;align-items:center;padding:.8rem .2rem;border-bottom:1px solid var(--line);animation:shopEnter .3s ease both}.shop-row.done .shop-name{text-decoration:line-through;color:var(--mute)}.shop-check{display:flex;align-items:center;gap:.55rem;font-weight:700}.shop-check input{width:20px;height:20px}.shop-detail{display:flex;flex-wrap:wrap;gap:.25rem .7rem;color:var(--mute);font-size:.78rem}.priority-high{color:var(--r)}.shop-row-actions{display:flex;gap:.3rem}.shop-row-actions button{padding:.25rem .5rem}.shop-kpi{animation:shopEnter .5s both}.shop-kpi:nth-child(2){animation-delay:.06s}.shop-kpi:nth-child(3){animation-delay:.12s}.shop-kpi:nth-child(4){animation-delay:.18s}@keyframes shopEnter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#app-scene:after{content:"";position:absolute;inset:-20%;background:radial-gradient(ellipse at 20% 20%,#0003,transparent 42%),radial-gradient(ellipse at 80% 75%,#0004,transparent 40%);animation:ambientMove 18s ease-in-out infinite alternate} @keyframes ambientMove{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,-2%,0) scale(1.08)}}
+@media(max-width:560px){.shop-row{grid-template-columns:1fr auto}.shop-detail{grid-column:1/-1;grid-row:2}.shop-row-actions{grid-column:2;grid-row:1}.shop-form .shop-wide{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){.app-food,#app-scene:after,.shop-kpi{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.app-food{animation:none!important}}
+
+
+/* Colorful 3D food atmosphere for the signed-in dashboard */
+#app-scene{background:radial-gradient(ellipse at 12% 16%,#ffe4a8aa 0,transparent 34%),radial-gradient(ellipse at 82% 24%,#ffc9dbaa 0,transparent 32%),radial-gradient(ellipse at 58% 88%,#bcebd0aa 0,transparent 38%)}
+.app-food{opacity:.30!important;filter:saturate(1.35) brightness(1.08) drop-shadow(0 12px 10px #9a5b2838)!important;text-shadow:0 8px 12px #8a552b38;transform-style:preserve-3d}
+.app-food:nth-child(3n){opacity:.34!important}
+.app-food:nth-child(4n){opacity:.28!important}
+.app-food:nth-child(5n){opacity:.32!important}
+#app-scene:after{content:none!important;display:none!important}
+#app{background:transparent}
+#p-home{position:relative}
+#p-home .sum .pill{box-shadow:0 5px 14px #8b5a3020}
+@media(prefers-reduced-motion:reduce){.app-food{animation:none!important}}
+</style></head>
+<body>
+<div id="login">
+ <div id="scene"></div>
+ <div class="glass">
+  <h1>EXPIRΞX</h1><p>Never waste. Always taste.</p>
+  <div class="tabs" id="tabs"><button data-t="in" class="on">Log in</button><button data-t="up">Sign up</button></div>
+  <input id="nm" placeholder="Your name" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <input id="pw2" type="password" placeholder="Confirm password" class="hide" autocomplete="new-password">
+  <label style="font-size:.85rem;display:block;margin-bottom:.4rem"><input id="showpw" type="checkbox" style="width:auto;margin:0 .4rem 0 0">Show password</label>
+  <div id="meter" style="font-size:.85rem;min-height:1.2em"></div>
+  <div id="err" role="alert"></div>
+  <button id="go">Log in</button>
+  <p class="note" id="mode" style="color:#fff;margin-top:.8rem;font-size:.85rem"></p>
+ </div>
+</div>
+
+<div id="app" class="hide">
+<div id="app-scene" aria-hidden="true"></div>
+ <header><h2>EXPIRΞX</h2><div class="row"><span id="hi" class="note" style="align-self:center"></span><button class="ghost" id="out">Log out</button></div></header>
+ <nav id="nav"></nav>
+ <main>
+  <section class="pg" id="p-home">
+   <div id="alerts"></div>
+   <div class="sum" id="sum"></div>
+   <div class="row"><input id="q" placeholder="Search your food" style="flex:1;min-width:160px"><div class="chips" id="flt"></div></div>
+   <div class="grid" id="grid"></div>
+  </section>
+  <section class="pg hide" id="p-add">
+   <div class="box"><h3>Add food</h3>
+    <div class="row" style="margin-top:.8rem"><input id="bc" inputmode="numeric" placeholder="Barcode number" style="flex:1;min-width:140px"><button class="ghost" id="lk">Look up</button><button class="ghost" id="sc">Scan</button></div>
+    <video id="vid" class="hide" playsinline muted></video>
+    <p class="note" id="bcn">Scan or type a barcode. Demo codes: 8901233003358, 8901262150378, 8901063010055.</p>
+    <div class="chips" id="qk" style="margin-top:.8rem"></div><p class="note">Tap a food to fill in its usual shelf life.</p>
+    <form id="f">
+     <input id="n" placeholder="Product name" required>
+     <select id="c"></select>
+     <input id="qty" type="number" min="1" value="1" aria-label="Quantity">
+     <input id="d" type="date" required aria-label="Expiry date">
+     <input id="ph" type="file" accept="image/*" aria-label="Photo (optional)">
+     <button>Add to ExpireX</button>
+    </form></div>
+  </section>
+  <section class="pg hide" id="p-rec">
+    <div class="box"><div class="row" style="align-items:center;justify-content:space-between"><div><h3>🍽️ Recipe studio</h3><p class="note">Discover something delicious with ingredients you already have.</p></div><span class="pill" style="background:var(--g)">Waste less · Eat well</span></div>
+     <div class="recipe-tools" style="margin-top:.8rem"><input id="recipeSearch" placeholder="Search recipes, ingredients or cuisine"><select id="cuisineFilter" aria-label="Filter by cuisine"><option value="All">All cuisines</option><option>Indian</option><option>South Indian</option><option>North Indian</option><option>Italian</option><option>Asian</option><option>Global</option><option>Healthy</option><option>Dessert</option></select></div>
+     <div class="chips" id="recipeTags" style="margin-top:.7rem"></div>
+    </div>
+    <div class="grid" id="rec"></div></section>
+  <section class="pg hide" id="p-shop">
+   <div class="grid shop-kpis" id="shopKpis"></div>
+   <div class="box shop-planner"><div class="row" style="align-items:center;justify-content:space-between"><div><h3>🛒 Smart shopping planner</h3><p class="note">Plan your grocery run, track quantities and keep an eye on your budget.</p></div><span class="pill" style="background:var(--g)">Smart list</span></div>
+    <form id="shopForm" class="shop-form"><label>Item name<input id="sn" placeholder="e.g. Milk" required></label><label>Category<select id="scat"><option>Vegetables</option><option>Fruit</option><option>Dairy</option><option>Bakery</option><option>Meat</option><option>Grains</option><option>Snacks</option><option>Beverages</option><option>Other</option></select></label><label>Quantity<input id="sq" type="number" min="1" value="1"></label><label>Est. price (₹)<input id="sprice" type="number" min="0" step="0.5" placeholder="0"></label><label>Priority<select id="sprio"><option>Normal</option><option>High</option><option>Low</option></select></label><label>Needed by<input id="sdate" type="date"></label><label class="shop-wide">Note (optional)<input id="snote" placeholder="Brand, size or reminder"></label><button type="submit">＋ Add to list</button></form>
+    <div class="row shop-actions"><button type="button" class="ghost" id="shopSuggest">✨ Suggest restocks</button><button type="button" class="ghost" id="shopExport">⬇ Export list</button><button type="button" class="ghost" id="sclr">Clear purchased</button></div>
+   </div>
+   <div class="box"><div class="row" style="align-items:center;justify-content:space-between"><h3>My groceries</h3><select id="shopFilter" style="max-width:190px"><option value="All">All items</option><option value="Pending">To buy</option><option value="Bought">Purchased</option><option value="High">High priority</option></select></div>
+    <div class="shop-progress"><div class="row" style="justify-content:space-between"><small class="note" id="shopProgressText">0 of 0 purchased</small><b id="shopTotal">Estimated total: ₹0</b></div><div class="shop-track"><span id="shopProgress"></span></div></div><div id="sl"></div><p class="note" id="shopEmpty"></p></div>
+  </section>
+  <section class="pg hide" id="p-cal"><div class="box"><div class="row" style="justify-content:space-between;align-items:center"><button class="ghost" id="cprev" aria-label="Previous month">‹</button><h3 id="cmon"></h3><button class="ghost" id="cnext" aria-label="Next month">›</button></div><div class="cg" id="cgrid" style="margin-top:.8rem"></div></div><div class="box" id="cday"></div></section>
+  <section class="pg hide" id="p-stats"><div class="grid" id="kpi"></div><div class="box"><h3>By category</h3><div id="cat" style="margin-top:.6rem"></div></div><div class="box"><h3>Recent history</h3><div id="hist"></div></div></section>
+  <section class="pg hide" id="p-set">
+   <div class="box"><h3>Settings</h3>
+    <form id="sf"><label>Display name<input id="sname"></label><label>Red when ≤ days<input id="sred" type="number" min="0" max="10"></label><label>Orange when ≤ days<input id="sor" type="number" min="3" max="60"></label><label id="pinl">App lock PIN (4-8 digits)<input id="spin" type="password" inputmode="numeric" placeholder="Type off to remove"></label><button>Save settings</button></form></div>
+   <div class="box"><h3>Your data</h3><p class="note" id="where"></p><div class="row" style="margin-top:.6rem"><button class="ghost" id="exp">Export CSV</button><button class="ghost" id="smp">Load sample food</button><button class="ghost" id="rst" style="color:var(--r)">Delete all my data</button></div></div>
+  </section>
+ </main>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id),DAY=864e5;
+const CATS={Dairy:'🥛',Fruit:'🍎',Vegetables:'🥬',Bakery:'🍞',Snacks:'🍪','Meat & eggs':'🥚',Other:'🍽️'};
+function foodEmoji(name,cat){const n=String(name||'').toLowerCase();const exact=[[/tomato/,'🍅'],[/carrot/,'🥕'],[/potato/,'🥔'],[/onion/,'🧅'],[/spinach|palak/,'🥬'],[/broccoli/,'🥦'],[/cucumber/,'🥒'],[/capsicum|bell pepper/,'🫑'],[/cauliflower/,'🥦'],[/cabbage/,'🥬'],[/peas/,'🫛'],[/corn/,'🌽'],[/brinjal|eggplant/,'🍆'],[/okra|lady.?finger/,'🥬'],[/pumpkin/,'🎃'],[/banana/,'🍌'],[/apple/,'🍎'],[/mango/,'🥭'],[/orange/,'🍊'],[/grape/,'🍇'],[/strawberr/,'🍓'],[/watermelon/,'🍉'],[/lemon/,'🍋'],[/pineapple/,'🍍'],[/milk/,'🥛'],[/cheese|paneer/,'🧀'],[/yogurt|yoghurt|curd/,'🥣'],[/butter/,'🧈'],[/egg/,'🥚'],[/chicken/,'🍗'],[/fish/,'🐟'],[/bread/,'🍞'],[/rice/,'🍚'],[/biscuit|cookie/,'🍪'],[/chocolate/,'🍫'],[/mushroom/,'🍄']];for(const [re,em] of exact)if(re.test(n))return em;return CATS[cat]||'🍽️'}
+function inferCategory(name,tags=[]){const t=(String(name||'')+' '+tags.join(' ')).toLowerCase();if(/milk|cheese|yogurt|yoghurt|butter|cream|dairy|paneer|curd/.test(t))return 'Dairy';if(/fruit|apple|banana|mango|berry|orange|grape|lemon|pineapple|watermelon/.test(t))return 'Fruit';if(/vegetable|tomato|carrot|potato|spinach|onion|broccoli|cucumber|pepper|cabbage|peas|corn|okra|brinjal|eggplant|cauliflower|mushroom|pumpkin/.test(t))return 'Vegetables';if(/bread|bakery|bun|croissant/.test(t))return 'Bakery';if(/chocolate|biscuit|cookie|snack|chips|candy|cracker/.test(t))return 'Snacks';if(/egg|chicken|meat|fish|prawn|beef|mutton/.test(t))return 'Meat & eggs';return 'Other'}
+$('c').innerHTML=Object.keys(CATS).map(c=>`<option>${c.replace('&','&amp;')}</option>`).join('');
+const BAR={'8901233003358':['Dairy Milk Chocolate','Snacks'],'8901262150378':['Milk','Dairy'],'8901063010055':['Biscuits','Snacks']};
+const REC=[
+ {n:'Pancakes',e:'🥞',k:/milk|egg|banana|berry/i,t:'20 min',s:'Whisk 1 cup flour, 1 egg, 1 cup milk. Cook ladles on a hot pan until golden.'},
+ {n:'Milk cake',e:'🍰',k:/milk/i,t:'45 min',s:'Simmer 1 L milk with sugar until thick, add cardamom, set and cut into squares.'},
+ {n:'Milkshake',e:'🥤',k:/milk|banana|choc|strawberr/i,t:'5 min',s:'Blend cold milk, fruit or chocolate and a spoon of sugar with ice.'},
+ {n:'Tomato pasta',e:'🍝',k:/tomato/i,t:'25 min',s:'Sauté garlic, add chopped tomatoes, simmer 15 min, toss with cooked pasta.'},
+ {n:'Tomato soup',e:'🍲',k:/tomato|carrot|potato/i,t:'30 min',s:'Simmer tomatoes with onion and stock, blend smooth, season.'},
+ {n:'Homemade pizza',e:'🍕',k:/tomato|bread|cheese/i,t:'35 min',s:'Spread tomato sauce on a base, add toppings and cheese, bake at 220°C.'},
+ {n:'Strawberry jam',e:'🍓',k:/strawberr|berry/i,t:'30 min',s:'Cook berries with half their weight in sugar and lemon until thick.'},
+ {n:'Banana bread',e:'🍌',k:/banana/i,t:'60 min',s:'Mash bananas, mix with flour, egg, sugar and butter, bake 50 min at 175°C.'},
+ {n:'Omelette',e:'🍳',k:/egg|tomato|cheese/i,t:'10 min',s:'Beat eggs, pour into a hot pan, add chopped veg, fold and serve.'},
+ {n:'French toast',e:'🍞',k:/bread|egg|milk/i,t:'15 min',s:'Dip bread in egg and milk, pan-fry until golden.'},
+ {n:'Veg soup',e:'🥣',k:/carrot|potato|tomato|broccoli|onion/i,t:'30 min',s:'Simmer chopped vegetables in stock until soft, season and serve.'},
+ {n:'Aloo curry',e:'🥘',k:/potato|tomato/i,t:'30 min',s:'Fry onion and spices, add potato and tomato, simmer until tender.'},
+ {n:'Guacamole toast',e:'🥑',k:/avocado|bread|tomato/i,t:'10 min',s:'Mash avocado with lemon and salt, spread on toasted bread.'},
+ {n:'Fruit smoothie',e:'🥗',k:/banana|berry|strawberr|apple|mango|milk/i,t:'5 min',s:'Blend fruit with milk or yogurt until smooth.'},
+ {n:'Hot chocolate',e:'🍫',k:/choc|milk/i,t:'10 min',s:'Melt chocolate into warm milk and whisk until smooth.'},
+ {n:'Masala dosa',e:'🥞',k:/potato|onion|rice|batter/i,t:'30 min',cuisine:'South Indian',diff:'Medium',ing:'Dosa batter, potatoes, onion, mustard seeds, curry leaves',steps:['Cook potatoes until soft and mash roughly.','Temper mustard seeds, curry leaves and onion; add potato and turmeric.','Spread dosa batter thinly on a hot pan, drizzle oil and cook crisp.','Add masala, fold and serve with chutney and sambar.'] ,k:/potato|onion|dosa/i},
+ {n:'Vegetable upma',e:'🥣',k:/rava|semolina|carrot|peas|onion/i,t:'20 min',cuisine:'South Indian',diff:'Easy',ing:'Rava, onion, carrot, peas, green chilli, curry leaves',steps:['Dry roast rava until aromatic.','Temper mustard, curry leaves, chilli and onion.','Add vegetables and water; bring to a boil.','Stir in rava gradually and cook until fluffy.']},
+ {n:'Lemon rice',e:'🍋',k:/rice|lemon|peanut/i,t:'15 min',cuisine:'South Indian',diff:'Easy',ing:'Cooked rice, lemon, peanuts, mustard seeds, turmeric',steps:['Fluff cooled cooked rice.','Temper mustard seeds, peanuts, curry leaves and turmeric.','Switch off heat and mix in lemon juice.','Fold through rice and season to taste.']},
+ {n:'Curd rice',e:'🍚',k:/rice|curd|yogurt/i,t:'10 min',cuisine:'South Indian',diff:'Easy',ing:'Cooked rice, curd, milk, ginger, curry leaves',steps:['Mash cooled rice with curd and a splash of milk.','Temper mustard seeds, ginger and curry leaves.','Mix into rice and season.','Serve cool with pickle or pomegranate.']},
+ {n:'Chana masala',e:'🫘',k:/chickpea|chana|tomato|onion/i,t:'35 min',cuisine:'North Indian',diff:'Medium',ing:'Chickpeas, tomato, onion, ginger-garlic, chana masala',steps:['Sauté onion until golden.','Add ginger-garlic and tomato; cook until jammy.','Add spices and cooked chickpeas with a little water.','Simmer 15 minutes and finish with coriander.']},
+ {n:'Palak paneer',e:'🥬',k:/spinach|palak|paneer/i,t:'30 min',cuisine:'North Indian',diff:'Medium',ing:'Spinach, paneer, onion, tomato, garlic, garam masala',steps:['Blanch spinach briefly and blend.','Sauté onion, garlic and tomato with spices.','Add spinach puree and simmer gently.','Add paneer cubes and cook for 4–5 minutes.']},
+ {n:'Vegetable pulao',e:'🍛',k:/rice|carrot|peas|beans|potato/i,t:'30 min',cuisine:'Indian',diff:'Easy',ing:'Rice, mixed vegetables, whole spices, onion, mint',steps:['Rinse and soak rice for 15 minutes.','Sauté whole spices, onion and vegetables.','Add drained rice and measured water.','Cover and cook until rice is fluffy.']},
+ {n:'Paneer bhurji',e:'🧀',k:/paneer|tomato|onion/i,t:'20 min',cuisine:'North Indian',diff:'Easy',ing:'Paneer, onion, tomato, capsicum, cumin, turmeric',steps:['Crumble paneer.','Sauté cumin, onion and capsicum.','Add tomato and spices; cook until soft.','Fold in paneer and finish with coriander.']},
+ {n:'Mango lassi',e:'🥭',k:/mango|curd|yogurt|milk/i,t:'5 min',cuisine:'Indian',diff:'Easy',ing:'Ripe mango, yogurt, milk, cardamom',steps:['Peel and chop ripe mango.','Blend mango with yogurt, milk and cardamom.','Taste and adjust sweetness.','Serve chilled.']},
+ {n:'Veg fried rice',e:'🥡',k:/rice|carrot|peas|beans|capsicum/i,t:'20 min',cuisine:'Asian',diff:'Easy',ing:'Cold cooked rice, carrot, beans, capsicum, soy sauce',steps:['Use cold, separated rice.','Stir-fry chopped vegetables over high heat.','Add rice and soy sauce.','Toss well and finish with spring onion.']},
+ {n:'Garlic noodles',e:'🍜',k:/noodle|garlic|cabbage/i,t:'20 min',cuisine:'Asian',diff:'Easy',ing:'Noodles, garlic, cabbage, soy sauce, spring onion',steps:['Boil noodles until just tender and drain.','Sizzle garlic in a little oil.','Add cabbage and stir-fry briefly.','Toss in noodles and sauces.']},
+ {n:'Margherita pizza',e:'🍕',k:/tomato|cheese|bread|pizza/i,t:'25 min',cuisine:'Italian',diff:'Easy',ing:'Pizza base, tomato sauce, mozzarella, basil',steps:['Heat oven to 220°C.','Spread tomato sauce over the base.','Add mozzarella and basil.','Bake until crust is golden and cheese bubbles.']},
+ {n:'Creamy mushroom pasta',e:'🍝',k:/mushroom|milk|cream|pasta/i,t:'25 min',cuisine:'Italian',diff:'Medium',ing:'Pasta, mushrooms, garlic, milk or cream, pepper',steps:['Cook pasta and reserve a little pasta water.','Sauté mushrooms until browned.','Add garlic and cream; simmer gently.','Toss pasta through sauce and season.']},
+ {n:'Shakshuka',e:'🍳',k:/egg|tomato|capsicum|onion/i,t:'25 min',cuisine:'Global',diff:'Easy',ing:'Eggs, tomato, capsicum, onion, cumin, paprika',steps:['Sauté onion and capsicum.','Add tomatoes and spices; simmer until thick.','Make wells and crack in eggs.','Cover until whites are set; serve with bread.']},
+ {n:'Overnight oats',e:'🥣',k:/oat|milk|yogurt|banana|berry/i,t:'5 min + chill',cuisine:'Healthy',diff:'Easy',ing:'Rolled oats, milk, yogurt, fruit, chia seeds',steps:['Mix oats, milk, yogurt and chia.','Cover and refrigerate overnight.','Stir and loosen with milk if needed.','Top with fresh fruit and nuts.']},
+ {n:'Chickpea salad',e:'🥗',k:/chickpea|cucumber|tomato|lemon/i,t:'15 min',cuisine:'Healthy',diff:'Easy',ing:'Cooked chickpeas, cucumber, tomato, lemon, herbs',steps:['Rinse and drain chickpeas.','Chop cucumber and tomato.','Whisk lemon juice, olive oil, salt and pepper.','Toss everything with herbs.']},
+ {n:'Banana smoothie bowl',e:'🍌',k:/banana|yogurt|berry|milk/i,t:'10 min',cuisine:'Healthy',diff:'Easy',ing:'Frozen banana, yogurt, berries, nuts, seeds',steps:['Blend frozen banana with yogurt until thick.','Spoon into a bowl.','Top with berries, nuts and seeds.','Serve immediately.']},
+ {n:'Carrot halwa',e:'🥕',k:/carrot|milk|ghee/i,t:'45 min',cuisine:'Dessert',diff:'Medium',ing:'Carrot, milk, sugar, ghee, cardamom, nuts',steps:['Grate carrots.','Cook in milk until the milk reduces.','Add sugar and ghee; stir until glossy.','Finish with cardamom and toasted nuts.']},
+ {n:'Rice kheer',e:'🍮',k:/rice|milk|sugar/i,t:'40 min',cuisine:'Dessert',diff:'Easy',ing:'Rice, milk, sugar, cardamom, nuts, raisins',steps:['Rinse rice and add to simmering milk.','Cook on low, stirring often, until creamy.','Add sugar and cardamom.','Garnish with nuts and raisins.']},
+ {n:'Apple cinnamon oats',e:'🍎',k:/apple|oat|milk/i,t:'12 min',cuisine:'Healthy',diff:'Easy',ing:'Apple, oats, milk, cinnamon, nuts',steps:['Dice apple.','Simmer oats in milk with cinnamon.','Stir in half the apple until softened.','Top with remaining apple and nuts.']},
+ {n:'Corn chaat',e:'🌽',k:/corn|tomato|onion|lemon/i,t:'12 min',cuisine:'Indian',diff:'Easy',ing:'Sweet corn, tomato, onion, lemon, chaat masala',steps:['Boil or steam corn.','Mix with chopped tomato and onion.','Add lemon juice and chaat masala.','Garnish with coriander and serve.']},
+ {n:'Besan chilla',e:'🥞',k:/besan|gram flour|onion|tomato|spinach/i,t:'20 min',cuisine:'North Indian',diff:'Easy',ing:'Besan, onion, tomato, chilli, coriander, water',steps:['Whisk besan with water into a pourable batter.','Mix in chopped vegetables and spices.','Spread on a lightly oiled hot pan.','Cook both sides until golden.']},
+ {n:'Coconut chutney',e:'🥥',k:/coconut|curd|yogurt/i,t:'10 min',cuisine:'South Indian',diff:'Easy',ing:'Fresh coconut, roasted gram, chilli, ginger',steps:['Blend coconut, roasted gram, chilli and ginger.','Add water to reach a smooth consistency.','Temper mustard seeds and curry leaves.','Pour tempering over chutney.']},
+ {n:'Stuffed veggie sandwich',e:'🥪',k:/bread|cucumber|tomato|cheese|potato/i,t:'15 min',cuisine:'Global',diff:'Easy',ing:'Bread, cucumber, tomato, cheese, chutney',steps:['Spread chutney on bread.','Layer sliced vegetables and cheese.','Close and toast until crisp.','Slice and serve.']},
+ {n:'Berry yogurt parfait',e:'🍓',k:/berry|strawberr|yogurt|granola/i,t:'8 min',cuisine:'Healthy',diff:'Easy',ing:'Yogurt, berries, granola, honey',steps:['Spoon yogurt into a glass.','Add a layer of berries.','Repeat and top with granola.','Drizzle with honey and serve.']},
+ {n:'Tomato bruschetta',e:'🍅',k:/tomato|bread|garlic/i,t:'15 min',cuisine:'Italian',diff:'Easy',ing:'Bread, tomato, garlic, basil, olive oil',steps:['Dice tomato and mix with basil and olive oil.','Toast bread slices.','Rub warm toast with garlic.','Spoon tomato mixture on top.']},
+ {n:'Egg fried rice',e:'🍚',k:/egg|rice|spring onion/i,t:'15 min',cuisine:'Asian',diff:'Easy',ing:'Cooked rice, eggs, spring onion, soy sauce',steps:['Scramble eggs in a hot pan and set aside.','Stir-fry rice with a little oil.','Add egg and soy sauce.','Finish with spring onion.']},
+ {n:'Sweet potato chaat',e:'🍠',k:/sweet potato|lemon|yogurt/i,t:'25 min',cuisine:'Indian',diff:'Easy',ing:'Sweet potato, lemon, chaat masala, coriander',steps:['Boil or roast sweet potato until tender.','Peel and cube.','Toss with lemon and chaat masala.','Garnish with coriander.']},
+ {n:'Peanut butter banana toast',e:'🍌',k:/banana|bread|peanut butter/i,t:'5 min',cuisine:'Global',diff:'Easy',ing:'Bread, peanut butter, banana, cinnamon',steps:['Toast bread.','Spread peanut butter.','Top with banana slices.','Finish with cinnamon.']},
+ {n:'Tomato rice',e:'🍅',k:/tomato|rice|onion/i,t:'25 min',cuisine:'South Indian',diff:'Easy',ing:'Rice, ripe tomatoes, onion, ginger-garlic, chilli, mustard seeds, curry leaves',steps:['Wash rice and cook until fluffy; cool slightly.','Heat oil, splutter mustard seeds and add curry leaves.','Add onion, ginger-garlic and chilli; sauté until soft.','Add chopped tomatoes, turmeric and salt; cook until pulpy.','Fold in rice gently and finish with coriander.']},
+ {n:'Vegetable sambar',e:'🥣',k:/dal|lentil|drumstick|carrot|pumpkin|tomato|vegetable/i,t:'40 min',cuisine:'South Indian',diff:'Medium',ing:'Toor dal, mixed vegetables, tomato, tamarind, sambar powder, mustard seeds',steps:['Pressure-cook toor dal until completely soft and mash.','Cook chopped vegetables with turmeric and water until tender.','Add tamarind water, tomato and sambar powder; simmer 8 minutes.','Stir in mashed dal and adjust water and salt.','Temper mustard seeds, curry leaves and dried chilli; pour over sambar.']},
+ {n:'Aloo gobi',e:'🥔',k:/potato|cauliflower|gobi|onion|tomato/i,t:'30 min',cuisine:'North Indian',diff:'Medium',ing:'Potato, cauliflower, onion, tomato, cumin, turmeric, coriander powder',steps:['Cut potato into cubes and cauliflower into florets; rinse and drain.','Heat oil and crackle cumin; add onion and sauté until golden.','Add tomato and ground spices; cook until the oil begins to separate.','Add potato and cauliflower with a splash of water; cover and cook until tender.','Uncover to dry excess moisture and garnish with coriander.']},
+ {n:'Cabbage poriyal',e:'🥬',k:/cabbage|coconut|mustard/i,t:'20 min',cuisine:'South Indian',diff:'Easy',ing:'Cabbage, grated coconut, mustard seeds, urad dal, curry leaves, green chilli',steps:['Finely shred cabbage and rinse.','Heat oil; add mustard seeds, urad dal, chilli and curry leaves.','Add cabbage, salt and a splash of water; cover and steam until just tender.','Remove lid and cook off excess moisture.','Stir in grated coconut and serve.']},
+ {n:'Spinach dal',e:'🥬',k:/spinach|palak|dal|lentil/i,t:'30 min',cuisine:'Indian',diff:'Easy',ing:'Spinach, moong or toor dal, tomato, garlic, cumin, turmeric',steps:['Rinse dal and cook with turmeric until soft.','Wash and chop spinach; add it to the cooked dal.','Simmer with tomato until spinach wilts and flavours combine.','Temper cumin, garlic and dried chilli in ghee or oil.','Pour tempering over dal and adjust salt and consistency.']},
+ {n:'Mushroom pepper fry',e:'🍄',k:/mushroom|pepper|onion/i,t:'25 min',cuisine:'Indian',diff:'Easy',ing:'Mushrooms, onion, black pepper, curry leaves, ginger-garlic, turmeric',steps:['Clean mushrooms and slice; keep them dry.','Sauté onion, curry leaves and ginger-garlic.','Add mushrooms, turmeric and salt; cook until they release water.','Continue cooking uncovered until moisture evaporates.','Add freshly crushed black pepper and coriander; toss and serve.']},
+ {n:'Cucumber raita',e:'🥒',k:/cucumber|curd|yogurt|mint/i,t:'10 min',cuisine:'Indian',diff:'Easy',ing:'Cucumber, plain yogurt, roasted cumin, salt, coriander or mint',steps:['Wash and grate or finely chop cucumber.','Whisk yogurt until smooth.','Fold cucumber into yogurt.','Season with roasted cumin and salt.','Chill briefly and garnish with herbs.']},
+ {n:'Mixed vegetable kurma',e:'🥘',k:/carrot|beans|peas|potato|coconut|vegetable/i,t:'40 min',cuisine:'South Indian',diff:'Medium',ing:'Carrot, beans, peas, potato, onion, tomato, coconut, fennel',steps:['Chop vegetables into even bite-size pieces.','Grind coconut with fennel, cashews and a little water to a paste.','Sauté whole spices and onion; add tomato and cook soft.','Add vegetables, salt and water; cover until nearly tender.','Stir in coconut paste and simmer gently until creamy.']},
+ {n:'Apple oats porridge',e:'🍎',k:/apple|oat|milk/i,t:'12 min',cuisine:'Healthy',diff:'Easy',ing:'Apple, rolled oats, milk or water, cinnamon, nuts',steps:['Dice apple into small pieces.','Simmer oats with milk or water, stirring regularly.','Add half the apple and cinnamon; cook until creamy.','Serve with remaining apple and chopped nuts.']},
+ {n:'Potato peas curry',e:'🥔',k:/potato|peas|tomato|onion/i,t:'30 min',cuisine:'Indian',diff:'Easy',ing:'Potatoes, green peas, onion, tomato, cumin, turmeric, coriander powder',steps:['Boil or cube potatoes; keep green peas ready.','Sauté cumin and onion until translucent.','Add tomato and spices; cook into a thick masala.','Add potato, peas and water; simmer until peas are tender.','Finish with coriander and serve with rice or roti.']},
+ {n:'Garlic butter mushrooms',e:'🍄',k:/mushroom|garlic|butter/i,t:'15 min',cuisine:'Global',diff:'Easy',ing:'Mushrooms, butter, garlic, black pepper, parsley or coriander',steps:['Wipe mushrooms clean and slice thickly.','Heat a pan and add butter.','Add mushrooms in one layer and let them brown before stirring.','Add garlic and pepper; cook briefly so garlic does not burn.','Finish with herbs and serve warm.']}
+];
+let S=null,ctx={},FLT='All',chain=Promise.resolve();
+const blank=()=>({items:[],hist:[],shop:[],set:{name:'',red:2,or:14}});
+function toast(m,fn){const t=$('toast');t.textContent=m+' ';if(fn){const b=document.createElement('button');b.textContent='Undo';b.className='ghost';b.style.cssText='margin-left:.5rem;padding:.2rem .6rem;color:var(--bg);border-color:var(--bg)';b.onclick=()=>{fn();t.classList.add('hide')};t.appendChild(b)}t.classList.remove('hide');clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.add('hide'),fn?5000:2400)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function today(){const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+function iso(n){const t=new Date(today().getTime()+n*DAY);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function days(it){const [y,m,d]=it.d.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/DAY)}
+function status(n){const r=S.set.red,o=S.set.or;
+ if(n<0)return{k:'Expired',c:'var(--x)',t:`Expired ${-n} day${n==-1?'':'s'} ago ⚫`};
+ if(n<=r)return{k:'Red',c:'var(--r)',t:n==0?'Expires today 🔴':`Expires in ${n} day${n==1?'':'s'} 🔴`};
+ if(n<=o)return{k:'Orange',c:'var(--o)',t:`Expires in ${n} days 🟠`};
+ return{k:'Green',c:'var(--g)',t:`Expires in ${n} days 🟢`}}
+
+/* storage: private per-account db when available, else per-user localStorage */
+function persist(){
+ if(ctx.doc){const snap=JSON.parse(JSON.stringify(S));chain=chain.then(()=>ctx.doc.set(snap)).catch(()=>toast('Could not save. Check your connection.'))}
+ else{try{localStorage.setItem('ex_data_'+ctx.key,JSON.stringify(S))}catch(e){toast('Could not save in this browser.')}}}
+const ready=(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ const u=await claude.use('user'),db=await claude.use('db');
+ const id=u&&await u.id();
+ if(db&&id)ctx.doc=db.doc('data/users/'+id+'/store');
+}catch(e){ctx.doc=null}})();
+
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('expirex:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(s)}}
+let TAB='in';
+function setTab(t){TAB=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('pw2').classList.toggle('hide',!(t=='up'&&!ctx.doc));$('go').textContent=ctx.doc?'Continue':(t=='up'?'Create account':'Log in');$('err').textContent='';$('meter').textContent=''}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+$('showpw').onchange=e=>{$('pw').type=$('pw2').type=e.target.checked?'text':'password'};
+$('pw').oninput=()=>{const v=$('pw').value;let n=0;if(v.length>=6)n++;if(v.length>=10)n++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))n++;if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))n++;$('meter').textContent=TAB=='up'&&!ctx.doc&&v?['Weak','Okay','Good','Strong','Very strong'][n]+' password':''};
+function resetLogin(){['nm','pw','tabs'].forEach(i=>$(i).classList.remove('hide'));$('nm').value=$('pw').value=$('pw2').value='';$('pw').placeholder='Password';ctx.pin=false;setTab('in')}
+async function start(){await ready;resetLogin();
+ if(ctx.doc){$('tabs').classList.add('hide');$('pw').classList.add('hide');setTab('in');$('mode').textContent='Signed in with your Claude account. Your food list is private to you.';
+  try{const d=await ctx.doc.get();if(d.exists){S=Object.assign(blank(),d.data());S.set=Object.assign(blank().set,S.set);if(S.set.name){
+   if(S.set.pin){ctx.pin=true;$('nm').classList.add('hide');$('pw').classList.remove('hide');$('pw').placeholder='Enter your PIN';$('mode').textContent='Your list is PIN-locked.';return}
+   enter();return}}}catch(e){}}
+ else $('mode').textContent='Accounts here live in this browser only. Each name has its own private list.'}
+$('go').onclick=async()=>{const name=$('nm').value.trim(),pw=$('pw').value,E=m=>{$('err').textContent=m};E('');await ready;
+ if(ctx.doc){
+  if(ctx.pin){if(await hash(pw)!==S.set.pin)return E('Wrong PIN.');ctx.pin=false;enter();return}
+  if(!name)return E('Enter your name.');
+  if(!S){try{const d=await ctx.doc.get();S=d.exists?Object.assign(blank(),d.data()):blank();S.set=Object.assign(blank().set,S.set)}catch(e){return E('Could not load your data.')}}
+  S.set.name=S.set.name||name;persist();enter();return}
+ if(!name)return E('Enter your name.');
+ ctx.key=name.toLowerCase();let acct=null;try{acct=localStorage.getItem('ex_acct_'+ctx.key)}catch(e){}
+ if(TAB=='up'){
+  if(acct)return E('That name is taken. Switch to Log in.');
+  if(pw.length<6)return E('Use at least 6 characters.');
+  if(pw!==$('pw2').value)return E('Passwords do not match.');
+  try{localStorage.setItem('ex_acct_'+ctx.key,await hash(pw))}catch(e){return E('Could not create the account in this browser.')}
+  S=blank()}
+ else{
+  if(!acct)return E('No account with this name here. Switch to Sign up.');
+  if(acct!==await hash(pw))return E('Wrong password.');
+  let d=null;try{d=JSON.parse(localStorage.getItem('ex_data_'+ctx.key))}catch(e){}
+  S=Object.assign(blank(),d||{});S.set=Object.assign(blank().set,S.set)}
+ S.set.name=S.set.name||name;persist();enter()};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('pw2').onkeydown=$('pw').onkeydown;
+$('out').onclick=()=>{stopScan();S=null;$('app').classList.add('hide');$('login').classList.remove('hide');start()};
+function enter(){$('login').classList.add('hide');$('app').classList.remove('hide');$('hi').textContent='Hi, '+S.set.name;go('home')}
+
+/* nav */
+const PAGES=[['home','🏠 Dashboard'],['add','➕ Add food'],['rec','👩‍🍳 Recipes'],['shop','🛒 Shopping'],['cal','📅 Calendar'],['stats','📊 Insights'],['set','⚙️ Settings']];
+$('nav').innerHTML=PAGES.map(p=>`<button data-p="${p[0]}">${p[1]}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
+function go(p){PAGES.forEach(x=>{$('p-'+x[0]).classList.toggle('hide',x[0]!==p)});
+ [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p!=='add')stopScan();render()}
+
+/* render */
+function sorted(){return [...S.items].sort((a,b)=>days(a)-days(b))}
+function render(){home();recipes();shop();cal();stats();settings()}
+function home(){
+ const cnt={Green:0,Orange:0,Red:0,Expired:0};S.items.forEach(i=>cnt[status(days(i)).k]++);
+ $('sum').innerHTML=[['Red','var(--r)','Use soon'],['Orange','var(--o)','Approaching'],['Green','var(--g)','Fresh'],['Expired','var(--x)','Expired']].map(([k,c,l])=>`<span class="pill" style="background:${c}">${cnt[k]} ${l}</span>`).join('');
+ const hot=S.items.filter(i=>{const n=days(i);return n>=0&&n<=1});
+ $('alerts').innerHTML=hot.length?`<div class="alert">⏰ ${hot.map(i=>esc(i.n)).join(', ')} ${hot.length>1?'expire':'expires'} today or tomorrow. Check the Recipes page.</div>`:'';
+ $('flt').innerHTML=['All','Red','Orange','Green','Expired'].map(f=>`<button class="chip ${f==FLT?'on':''}" data-f="${f}">${f}</button>`).join('');
+ const q=$('q').value.toLowerCase();
+ const list=sorted().filter(i=>(FLT=='All'||status(days(i)).k==FLT)&&i.n.toLowerCase().includes(q));
+ $('grid').innerHTML=list.length?list.map(it=>{const s=status(days(it)),pic=it.img?`<img src="${it.img}" alt="">`:`<span class="food-emoji">${foodEmoji(it.n,it.c)}</span>`;
+  return `<div class="item ${s.k=='Expired'?'ex':''}" style="--c:${s.c}"><div class="top"><div class="em">${pic}</div><div><b>${esc(it.n)}</b><br><small>${esc(it.c)} · ${it.d}</small><div class="st">${s.t}</div></div>${ring(days(it),s.c)}</div>
+  <div class="acts"><button data-a="dec" data-id="${it.id}" aria-label="Use one">− 1</button><span class="note" style="align-self:center">Qty ${it.q}</span><button data-a="inc" data-id="${it.id}" aria-label="Add one">+ 1</button><button data-a="used" data-id="${it.id}">✔ Used</button><button data-a="waste" data-id="${it.id}">🗑 Wasted</button></div></div>`}).join(''):`<div class="box" style="grid-column:1/-1"><b>${S.items.length?'No matches.':'Your list is empty.'}</b><p class="note">${S.items.length?'Try another search or filter.':'Add your first item, or load sample food from Settings.'}</p><button data-go="add">Add food</button></div>`}
+$('q').oninput=home;
+$('flt').onclick=e=>{const b=e.target.closest('button');if(b){FLT=b.dataset.f;home()}};
+$('grid').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
+ const b=e.target.closest('button[data-a]');if(!b)return;const it=S.items.find(i=>i.id==b.dataset.id);if(!it)return;
+ const snap=JSON.stringify(S),a=b.dataset.a;let msg='';
+ if(a=='inc')it.q++;
+ else if(a=='dec'){it.q--;if(it.q<1){log(it,'used');S.items=S.items.filter(i=>i!==it);msg='Used the last one.'}}
+ else{const used=a=='used';log(it,used?'used':'wasted');S.items=S.items.filter(i=>i!==it);
+  if(used){burst(e.clientX,e.clientY,['🎉','✨','🥳']);msg='Nice, no waste.'}else msg='Marked as wasted.';
+  if(!S.shop.some(x=>x.n.toLowerCase()==it.n.toLowerCase())){S.shop.push({n:it.n,done:false});msg+=' Added to shopping list.'}}
+ persist();render();if(msg)toast(msg,()=>{S=JSON.parse(snap);persist();render()})};
+function log(it,r){S.hist.unshift({n:it.n,c:it.c,r,at:iso(0)});S.hist=S.hist.slice(0,200)}
+
+let RECIPE_TAG='All';
+function recipes(){
+ const act=sorted().filter(i=>days(i)>=0);
+ const search=($('recipeSearch')?.value||'').toLowerCase();
+ const cuisine=$('cuisineFilter')?.value||'All';
+ const tags=['All','Quick','Easy','Vegetarian','Use my food'];
+ $('recipeTags').innerHTML=tags.map(t=>`<button type="button" class="chip ${RECIPE_TAG===t?'on':''}" data-tag="${t}">${t}</button>`).join('');
+ const rs=REC.map(r=>{const m=act.filter(i=>r.k.test(i.n+' '+(i.c||'')));return{r,m,score:m.reduce((a,i)=>a+Math.max(1,15-days(i)),0)}})
+ .filter(x=>{
+  const r=x.r,txt=[r.n,r.s,r.ing||'',(r.steps||[]).join(' '),r.cuisine||'Global'].join(' ').toLowerCase();
+  return (!search||txt.includes(search))&&(cuisine==='All'||(r.cuisine||'Global')===cuisine)&&
+   (RECIPE_TAG==='All'?true:RECIPE_TAG==='Use my food'?x.m.length>0:RECIPE_TAG==='Quick'?parseInt(r.t)<=20:RECIPE_TAG==='Easy'?(r.diff||'Easy')==='Easy':RECIPE_TAG==='Vegetarian'?!/chicken|mutton|fish|prawn|beef/i.test(txt):true);
+ }).sort((a,b)=>b.score-a.score);
+ $('rec').innerHTML=rs.length?rs.map(({r,m})=>`<article class="box recipe-card"><div class="row top" style="align-items:center"><div class="recipe-emoji">${r.e}</div><div style="flex:1;min-width:140px"><b>${esc(r.n)}</b><div class="note">${esc(r.cuisine||'Global')} cuisine</div></div><span class="note">${r.t}</span></div>
+ <div class="recipe-meta"><span>👩‍🍳 ${r.diff||'Easy'}</span><span>⏱ ${r.t}</span><span>🥬 ${m.length?m.length+' pantry match'+(m.length===1?'':'es'):'Recipe idea'}</span></div>
+ ${m.length?`<div class="chips">${m.map(i=>`<span class="chip">${esc(i.n)} · ${i.q}</span>`).join('')}</div>`:'<p class="note">Add matching ingredients to your pantry to get personalised suggestions.</p>'}
+ <details><summary>Ingredients & cooking steps</summary><p><b>Ingredients:</b> ${esc(r.ing||'Use the ingredients listed in the recipe and season to taste.')}</p><ol class="step-list">${(r.steps||[r.s]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">Adjust seasoning and quantities to your taste. Check that ingredients are fresh and safely stored.</p></details>
+ <button class="cook-btn" data-cook="${REC.indexOf(r)}" style="margin-top:.6rem">🍳 I cooked this</button></article>`).join(''):`<div class="box" style="grid-column:1/-1"><b>No recipes found.</b><p class="note">Try another search or cuisine. You can also add ingredients to your pantry.</p></div>`;
+}
+$('recipeSearch').oninput=recipes;
+$('cuisineFilter').onchange=recipes;
+$('recipeTags').onclick=e=>{const b=e.target.closest('[data-tag]');if(b){RECIPE_TAG=b.dataset.tag;recipes()}};
+
+function shop(){
+ S.shop=S.shop.map(s=>typeof s==='string'?{n:s,done:false,qty:1,price:0,cat:'Other',priority:'Normal'}:Object.assign({done:false,qty:1,price:0,cat:'Other',priority:'Normal',note:'',date:''},s));
+ const total=S.shop.reduce((a,s)=>a+(Number(s.price)||0)*(Number(s.qty)||1),0),bought=S.shop.filter(s=>s.done).length,pct=S.shop.length?Math.round(bought/S.shop.length*100):0;
+ $('shopKpis').innerHTML=[[S.shop.length,'Items on list','🧺'],[bought,'Purchased','✅'],[S.shop.filter(s=>!s.done).length,'Still to buy','📝'],['₹'+total.toFixed(0),'Estimated basket','💰']].map(([v,l,e])=>`<div class="box shop-kpi"><span>${e}</span><b>${v}</b><small class="note">${l}</small></div>`).join('');
+ $('shopProgressText').textContent=`${bought} of ${S.shop.length} purchased`;$('shopTotal').textContent='Estimated total: ₹'+total.toFixed(2);$('shopProgress').style.width=pct+'%';
+ const f=$('shopFilter')?.value||'All';const rows=S.shop.map((s,i)=>({...s,_i:i})).filter(s=>f==='All'||(f==='Pending'&&!s.done)||(f==='Bought'&&s.done)||(f==='High'&&s.priority==='High')).sort((a,b)=>(a.done-b.done)||(({High:0,Normal:1,Low:2}[a.priority]??1)-({High:0,Normal:1,Low:2}[b.priority]??1)));
+ $('sl').innerHTML=rows.length?rows.map(s=>`<article class="shop-row ${s.done?'done':''}"><label class="shop-check"><input type="checkbox" data-shop-check="${s._i}" ${s.done?'checked':''}><span class="shop-name">${esc(s.n)}</span></label><div class="shop-detail"><span>${esc(s.cat||'Other')} · Qty ${Number(s.qty)||1}</span><span>${s.price?'₹'+(Number(s.price)*Number(s.qty||1)).toFixed(2):'Price not set'}</span>${s.priority==='High'?'<b class="priority-high">High priority</b>':''}${s.date?`<span>Need by ${esc(s.date)}</span>`:''}${s.note?`<span>${esc(s.note)}</span>`:''}</div><div class="shop-row-actions"><button type="button" class="ghost" data-shop-edit="${s._i}" title="Edit item">✎</button><button type="button" class="ghost" data-shop-delete="${s._i}" title="Remove item">✕</button></div></article>`).join(''):'<p class="note">No items in this view. Add groceries above or use Suggest restocks.</p>';
+ $('shopEmpty').textContent=S.shop.length?'Tip: add estimated prices to see your basket total.':'Your shopping list is empty.';
+}
+$('shopForm').onsubmit=e=>{e.preventDefault();const n=$('sn').value.trim();if(!n)return;S.shop.push({n,cat:$('scat').value,qty:Math.max(1,Number($('sq').value)||1),price:Math.max(0,Number($('sprice').value)||0),priority:$('sprio').value,date:$('sdate').value,note:$('snote').value.trim(),done:false});e.target.reset();$('sq').value=1;persist();shop();toast('Added to your shopping list.')};
+$('shopFilter').onchange=shop;
+$('sl').onchange=e=>{const i=e.target.dataset.shopCheck;if(i==null)return;S.shop[+i].done=e.target.checked;persist();shop()};
+$('sl').onclick=e=>{const del=e.target.closest('[data-shop-delete]'),edit=e.target.closest('[data-shop-edit]');if(del){const i=+del.dataset.shopDelete;S.shop.splice(i,1);persist();shop();toast('Item removed.')}else if(edit){const i=+edit.dataset.shopEdit,s=S.shop[i];const n=prompt('Item name:',s.n);if(n===null)return;const q=prompt('Quantity:',s.qty||1);if(q===null)return;const price=prompt('Estimated unit price (₹):',s.price||0);if(price===null)return;s.n=n.trim()||s.n;s.qty=Math.max(1,Number(q)||1);s.price=Math.max(0,Number(price)||0);persist();shop();}};
+$('sclr').onclick=()=>{S.shop=S.shop.filter(s=>!s.done);persist();shop();toast('Purchased items cleared.')};
+$('shopSuggest').onclick=()=>{let added=0;S.items.filter(i=>Number(i.q)<=1).forEach(i=>{if(!S.shop.some(s=>s.n.toLowerCase()===i.n.toLowerCase())){S.shop.push({n:i.n,cat:i.c,qty:1,price:0,priority:'High',note:'Restock: pantry quantity is low',done:false});added++}});persist();shop();toast(added?`${added} restock suggestion(s) added.`:'No low-stock items to restock.')};
+$('shopExport').onclick=()=>{const rows=[['Item','Category','Quantity','Unit price INR','Priority','Needed by','Note','Purchased'],...S.shop.map(s=>[s.n,s.cat,s.qty,s.price,s.priority,s.date,s.note,s.done?'Yes':'No'])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=u;a.download='expirex-shopping-list.csv';a.click();URL.revokeObjectURL(u)};
+
+function stats(){
+ const u=S.hist.filter(h=>h.r=='used').length,w=S.hist.length-u,rate=S.hist.length?Math.round(u/S.hist.length*100):null;
+ $('kpi').innerHTML=[[S.items.length,'Items tracked'],[u,'Used up'],[w,'Wasted'],[rate===null?'-':rate+'%','Waste-free rate']].map(([a,b])=>`<div class="box"><div class="big">${a}</div><div class="note">${b}</div></div>`).join('');
+ const by={};S.items.forEach(i=>by[i.c]=(by[i.c]||0)+1);const mx=Math.max(1,...Object.values(by));
+ $('cat').innerHTML=Object.keys(by).length?Object.entries(by).map(([c,n])=>`<div class="stat"><span>${CATS[c]||''} ${esc(c)}</span><div class="bar" style="width:${n/mx*100}%"></div><b>${n}</b></div>`).join(''):'<p class="note">Add food to see your categories.</p>';
+ $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map(h=>`<div class="shop"><span>${h.r=='used'?'✅':'🗑'} ${esc(h.n)}</span><small class="note" style="margin-left:auto">${h.at}</small></div>`).join(''):'<p class="note">When you mark food as used or wasted it appears here.</p>'}
+
+function settings(){$('pinl').classList.toggle('hide',!ctx.doc);$('sname').value=S.set.name;$('sred').value=S.set.red;$('sor').value=S.set.or;
+ $('where').textContent=ctx.doc?'Saved privately to your Claude account. Other users cannot see it.':'Saved in this browser under your name. Other names here cannot see it.'}
+$('sf').onsubmit=async e=>{e.preventDefault();const p=$('spin').value.trim();
+ if(ctx.doc&&p){if(p.toLowerCase()=='off')delete S.set.pin;else if(/^\d{4,8}$/.test(p))S.set.pin=await hash(p);else return toast('PIN must be 4 to 8 digits.')}
+ $('spin').value='';S.set.name=$('sname').value.trim()||S.set.name;S.set.red=+$('sred').value;S.set.or=Math.max(+$('sor').value,S.set.red+1);$('hi').textContent='Hi, '+S.set.name;persist();render();toast('Settings saved.')};
+$('smp').onclick=()=>{const t=Date.now();S.items.push(
+ {id:t+1,n:'Strawberries',c:'Fruit',q:1,d:iso(2)},{id:t+2,n:'Milk',c:'Dairy',q:2,d:iso(8)},{id:t+3,n:'Tomatoes',c:'Vegetables',q:6,d:iso(1)},{id:t+4,n:'Biscuits',c:'Snacks',q:3,d:iso(45)},{id:t+5,n:'Bread',c:'Bakery',q:1,d:iso(-1)});
+ persist();render();toast('Sample food added.')};
+$('rst').onclick=()=>{if(confirm('Delete all your food, history and shopping list?')){S=Object.assign(blank(),{set:S.set});persist();render()}};
+$('exp').onclick=async()=>{
+ const rows=[['Name','Category','Quantity','Expiry']].concat(sorted().map(i=>[i.n,i.c,i.q,i.d])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ try{const d=window.claude&&await claude.use('downloads');if(!d){toast('Download is not available here.');return}await d.save({filename:'expirex.csv',data:rows})}catch(e){toast('Download cancelled.')}};
+
+/* add */
+let img='';
+$('ph').onchange=e=>{const f=e.target.files[0];img='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,120/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7)};im.src=r.result};r.readAsDataURL(f)};
+$('f').onsubmit=e=>{e.preventDefault();S.items.push({id:Date.now(),n:$('n').value.trim(),c:$('c').value,q:+$('qty').value||1,d:$('d').value,img,barcode:$('bc').value.trim()});
+ persist();e.target.reset();$('qty').value=1;img='';$('bc').value='';toast('Added.');go('home')};
+async function lookup(code){
+ const value=String(code||'').trim();if(!value){$('bcn').textContent='Enter a barcode number or scan a product.';return}
+ $('bcn').textContent='🔎 Looking up product information…';
+ try{
+  const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(value)+'.json?fields=product_name,product_name_en,categories_tags,image_url,brands,quantity');
+  if(!response.ok)throw new Error('Catalogue unavailable');
+  const data=await response.json();
+  if(data.status===1&&data.product){
+   const p=data.product,name=(p.product_name||p.product_name_en||'').trim();
+   if(name){
+    const cat=inferCategory(name,p.categories_tags||[]);
+    $('n').value=name;$('c').value=cat;if(p.image_url)img=p.image_url;
+    $('bcn').textContent='✅ Product found'+(p.brands?' · '+p.brands:'')+(p.quantity?' · '+p.quantity:'')+'. Confirm expiry date and quantity.';$('d').focus();return;
+   }
+  }
+ }catch(e){}
+ const hit=BAR[value];if(hit){$('n').value=hit[0];$('c').value=hit[1];$('bcn').textContent='✅ Found in the built-in demo catalogue. Add the expiry date.';$('d').focus()}
+ else $('bcn').textContent='No product match found. Enter the product details manually.';
+}
+$('lk').onclick=()=>lookup($('bc').value);
+$('bc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup($('bc').value)}});
+let stream=null,scanning=false,scanTimer=null,zxingControls=null,zxingReader=null;
+function stopScan(){scanning=false;if(scanTimer)clearTimeout(scanTimer);scanTimer=null;if(zxingControls){try{zxingControls.stop()}catch(e){}zxingControls=null}if(zxingReader){try{zxingReader.reset()}catch(e){}zxingReader=null}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;const v=$('vid');v.pause();v.srcObject=null;v.classList.add('hide');$('sc').textContent='Scan'}
+function loadZXing(){return new Promise((resolve,reject)=>{if(window.ZXing){resolve();return}const script=document.createElement('script');script.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';script.onload=()=>window.ZXing?resolve():reject(new Error('ZXing failed to load'));script.onerror=()=>reject(new Error('Could not load scanner library'));document.head.appendChild(script)})}
+async function startZXing(){
+ $('bcn').textContent='Loading compatible barcode scanner…';
+ try{await loadZXing();const v=$('vid');v.classList.remove('hide');scanning=true;$('sc').textContent='Stop scanning';$('bcn').textContent='📷 Allow camera access, then point the camera at the barcode.';
+  zxingReader=new ZXing.BrowserMultiFormatReader();
+  await zxingReader.decodeFromVideoDevice(undefined,v,(result,err,controls)=>{if(controls)zxingControls=controls;if(result&&scanning){const code=result.getText();$('bc').value=code;stopScan();lookup(code)}});
+ }catch(e){stopScan();$('bcn').textContent='Could not start camera scanning. Allow camera access, use HTTPS or localhost, or type the barcode. If offline, connect to the internet once to load the scanner.'}
+}
+$('sc').onclick=async()=>{
+ if(scanning)return stopScan();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('bcn').textContent='Camera access needs HTTPS or localhost. You can type the barcode instead.';return}
+ if(!('BarcodeDetector' in window)){await startZXing();return}
+ try{
+  let formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
+  if(BarcodeDetector.getSupportedFormats){const supported=await BarcodeDetector.getSupportedFormats();formats=formats.filter(f=>supported.includes(f))}
+  const detector=new BarcodeDetector({formats});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  const v=$('vid');v.srcObject=stream;v.classList.remove('hide');await v.play();scanning=true;$('sc').textContent='Stop scanning';$('bcn').textContent='📷 Point the camera at the product barcode and hold steady.';
+  const tick=async()=>{if(!scanning)return;try{const hits=await detector.detect(v);if(hits.length){const code=hits[0].rawValue;$('bc').value=code;stopScan();await lookup(code);return}}catch(e){}if(scanning)scanTimer=setTimeout(tick,250)};tick();
+ }catch(e){stopScan();$('bcn').textContent='Camera permission blocked or no camera found. Allow camera access or type the barcode.'}
+};
+
+/* interactive bits */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(x,y,em){if(RM)return;for(let i=0;i<14;i++){const s=document.createElement('span');s.className='cf';s.textContent=em[i%em.length];const a=Math.random()*6.28,d=60+Math.random()*90;s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.random()*360}deg`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function ring(n,c){const o=S.set.or||14,L=100.5,p=n<0?1:Math.max(.08,Math.min(1,n/o));return `<svg width="46" height="46" viewBox="0 0 40 40" style="margin-left:auto;flex:none" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}" transform="rotate(-90 20 20)"/><text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n<0?'!':n}</text></svg>`}
+$('grid').onpointermove=e=>{if(RM||e.pointerType==='touch')return;const c=e.target.closest('.item');if(!c)return;const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${((e.clientY-r.top)/r.height-.5)*-8}deg)`};
+$('grid').onpointerout=e=>{const c=e.target.closest('.item');if(c)c.style.transform=''};
+$('rec').onclick=e=>{const b=e.target.closest('[data-cook]');if(!b)return;const r=REC[+b.dataset.cook],snap=JSON.stringify(S);
+ S.items.filter(i=>days(i)>=0&&r.k.test(i.n)).forEach(i=>{i.q--;if(i.q<1){log(i,'used');S.items=S.items.filter(x=>x!==i)}});
+ burst(e.clientX,e.clientY,['🍳','😋','✨']);persist();render();toast('Cooked '+r.n+'. Ingredients updated.',()=>{S=JSON.parse(snap);persist();render()})};
+const QK=[['🥛','Milk','Dairy',7],['🍞','Bread','Bakery',5],['🥚','Eggs','Meat & eggs',21],['🍓','Strawberries','Fruit',4],['🍅','Tomatoes','Vegetables',7],['🍌','Bananas','Fruit',5],['🧀','Cheese','Dairy',30],['🥕','Carrots','Vegetables',14]];
+$('qk').innerHTML=QK.map((q,i)=>`<button type="button" class="chip" data-i="${i}">${q[0]} ${q[1]}</button>`).join('');
+$('qk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=QK[b.dataset.i];$('n').value=q[1];$('c').value=q[2];$('d').value=iso(q[3]);$('qty').focus()};
+let CM=new Date(today().getFullYear(),today().getMonth(),1),CSEL=iso(0);
+function cal(){const y=CM.getFullYear(),m=CM.getMonth(),dim=new Date(y,m+1,0).getDate();
+ let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<small class="note" style="text-align:center">${d}</small>`).join('');
+ for(let i=0;i<CM.getDay();i++)h+='<span></span>';
+ for(let d=1;d<=dim;d++){const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),its=S.items.filter(i=>i.d==ds);
+  h+=`<button class="cd ${ds==iso(0)?'t':''} ${ds==CSEL?'s':''}" data-d="${ds}"><span class="date-no">${d}</span>${its.slice(0,3).map(i=>`<span class="expiry-name ${days(i)<=S.set.red?'red':days(i)<=S.set.or?'orange':''}" title="${esc(i.n)}">${foodEmoji(i.n,i.c)} ${esc(i.n)}</span>`).join('')}${its.length>3?`<small>+${its.length-3} more</small>`:''}</button>`}
+ $('cgrid').innerHTML=h;$('cmon').textContent=CM.toLocaleString('en',{month:'long',year:'numeric'});
+ const its=S.items.filter(i=>i.d==CSEL);
+ $('cday').innerHTML=`<b>Expiry list · ${CSEL}</b>`+(its.length?its.map(i=>`<div class="shop"><span>${foodEmoji(i.n,i.c)} <b>${esc(i.n)}</b> · Qty ${i.q}</span><small class="note" style="margin-left:auto">${status(days(i)).t}</small></div>`).join(''):'<p class="note">Nothing expires on this day.</p>')}
+$('cgrid').onclick=e=>{const b=e.target.closest('[data-d]');if(b){CSEL=b.dataset.d;cal()}};
+$('cprev').onclick=()=>{CM=new Date(CM.getFullYear(),CM.getMonth()-1,1);cal()};
+$('cnext').onclick=()=>{CM=new Date(CM.getFullYear(),CM.getMonth()+1,1);cal()};
+$('scene').onclick=e=>{const f=e.target.closest('.f');if(!f)return;burst(e.clientX,e.clientY,[f.textContent]);f.style.visibility='hidden';setTimeout(()=>f.style.visibility='',1500)};
+/* Floating 3D food decor shared by all signed-in pages */
+ const APP_FOODS=['🥑','🍓','🥕','🍋','🍊','🥦','🍅','🍇','🍍','🥭','🍉','🥐','🍞','🧀','🍒','🌽','🍄','🥥','🍪','🥬','🍐','🫑','🍆','🥝','🍑','🥨','🫐','🥔'];
+ $('app-scene').innerHTML=APP_FOODS.map((food,i)=>{const left=(i%5)*21+((i*7)%9),top=Math.floor(i/5)*25+((i*11)%10);return `<span class="app-food" style="left:${left}%;top:${top}%;--float:${7+(i%7)}s;--depth:${(i%5)*-48}px;animation-delay:-${(i%9)*1.15}s">${food}</span>`}).join('');
+ $('app').addEventListener('pointermove',e=>{if(RM||e.pointerType==='touch')return;const r=$('app').getBoundingClientRect();$('app-scene').style.transform=`translate3d(${(e.clientX/r.width-.5)*-10}px,${(e.clientY/r.height-.5)*-8}px,0)`});
+ /* 3D login scene */
+$('scene').innerHTML=['🍦','🍫','🍕','🥑','🍎','🍓','🥕','🥦','🍩','🧀','🍋','🥐'].map((e,i)=>`<span class="f" style="left:${(i%4)*25+4+Math.random()*8}%;top:${Math.floor(i/4)*32+6+Math.random()*10}%;--s:${48+Math.random()*50}px;--z:${Math.round(-120+Math.random()*260)}px;--d:${3+Math.random()*3}s;animation-delay:-${Math.random()*4}s">${e}</span>`).join('');
+$('login').addEventListener('pointermove',e=>{$('scene').style.transform=`rotateY(${(e.clientX/innerWidth-.5)*16}deg) rotateX(${(e.clientY/innerHeight-.5)*-12}deg)`});
+start();
+</script></body></html>
